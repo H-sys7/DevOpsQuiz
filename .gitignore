@@ -1,0 +1,21 @@
+# --- Fichiers compilés Java ---
+*.class
+build/
+bin/
+out/
+target/
+
+# --- Journaux ---
+*.log
+logs/
+
+# --- Données d'exécution (scores locaux) ---
+data/
+scores.txt
+
+# --- IDE / système ---
+.idea/
+*.iml
+.DS_Store
+
+# NB : lib/*.jar (JUnit) doit rester versionné, il est nécessaire au pipeline (pas de Maven).

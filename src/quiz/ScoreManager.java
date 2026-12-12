@@ -12,20 +12,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Sauvegarde et lecture des scores (F4).
- * Format d'une ligne du fichier : pseudo;score;date  (ex : Hachim;8;11/12/2026 14:05)
- *
- * Le dossier de données est configurable avec la variable d'environnement DEVOPSQUIZ_DATA_DIR
- * (par défaut "data"). Dans Docker il vaut /app/data, monté sur un volume : les scores
- * survivent donc à la suppression du conteneur.
- */
+/** Sauvegarde et lecture des scores (pseudo;score;date). */
 public class ScoreManager {
     public static final String NOM_FICHIER = "scores.txt";
     public static final String VARIABLE_DOSSIER = "DEVOPSQUIZ_DATA_DIR";
     private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    /** Un score enregistré. */
     public record Score(String pseudo, int points, String date) { }
 
     private final Path fichierScores;
@@ -34,7 +26,6 @@ public class ScoreManager {
         this.fichierScores = dossierDonnees.resolve(NOM_FICHIER);
     }
 
-    /** Dossier de données : $DEVOPSQUIZ_DATA_DIR, ou "data" dans le répertoire courant. */
     public static Path dossierDonneesParDefaut() {
         String valeur = System.getenv(VARIABLE_DOSSIER);
         return Paths.get(valeur == null || valeur.isBlank() ? "data" : valeur);
@@ -44,7 +35,6 @@ public class ScoreManager {
         return fichierScores;
     }
 
-    /** Retire les caractères qui casseraient le format du fichier et limite la longueur. */
     public static String nettoyerPseudo(String pseudo) {
         String p = pseudo == null ? "" : pseudo.replace(";", ",").replaceAll("\\s+", " ").trim();
         if (p.isEmpty()) {
@@ -53,7 +43,6 @@ public class ScoreManager {
         return p.length() > 20 ? p.substring(0, 20) : p;
     }
 
-    /** Ajoute une ligne pseudo;score;date au fichier des scores (créé si besoin). */
     public void sauvegarderScore(String pseudo, int score) throws IOException {
         Path dossier = fichierScores.toAbsolutePath().getParent();
         if (dossier != null) {
@@ -65,7 +54,6 @@ public class ScoreManager {
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    /** Analyse une ligne du fichier ; renvoie null si elle est mal formée. */
     public static Score analyserLigne(String ligne) {
         if (ligne == null) {
             return null;
@@ -85,7 +73,6 @@ public class ScoreManager {
         }
     }
 
-    /** Lit tous les scores valides ; liste vide si le fichier n'existe pas encore. */
     public List<Score> lireScores() throws IOException {
         List<Score> scores = new ArrayList<>();
         if (!Files.exists(fichierScores)) {
@@ -102,14 +89,13 @@ public class ScoreManager {
             if (score == null) {
                 AppLogger.warn("Ligne " + numero + " de " + fichierScores
                         + " ignorée (format attendu pseudo;score;date) : '" + ligne + "'");
-                continue; // ligne corrompue : ignorée
+                continue;
             }
             scores.add(score);
         }
         return scores;
     }
 
-    /** Les {@code nombre} meilleurs scores, du plus élevé au plus faible. */
     public List<Score> meilleursScores(int nombre) throws IOException {
         List<Score> scores = lireScores();
         scores.sort(Comparator.comparingInt(Score::points).reversed());

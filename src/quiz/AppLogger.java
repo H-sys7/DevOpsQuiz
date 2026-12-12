@@ -10,13 +10,7 @@ import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Journalisation minimale (étape MONITOR).
- * Chaque évènement est écrit :
- *  - sur la sortie d'erreur (récupérée par « docker logs »),
- *  - dans le fichier devopsquiz.log du dossier de données (volume Docker).
- * Format : 2026-12-11 14:05:32 [INFO] message
- */
+/** Journaux : sortie d'erreur (docker logs) et fichier devopsquiz.log. */
 public final class AppLogger {
     public static final String NOM_FICHIER = "devopsquiz.log";
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -25,7 +19,6 @@ public final class AppLogger {
 
     private AppLogger() { }
 
-    /** Active l'écriture dans {dossierDonnees}/devopsquiz.log. */
     public static synchronized void initialiser(Path dossierDonnees) {
         fichierLog = dossierDonnees.resolve(NOM_FICHIER);
     }
@@ -66,7 +59,7 @@ public final class AppLogger {
                         StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             } catch (IOException e) {
                 Path enEchec = fichierLog;
-                fichierLog = null; // on n'insiste pas : les logs continuent sur la sortie d'erreur
+                fichierLog = null;
                 System.err.println(formater("WARN", "Fichier journal inaccessible (" + enEchec
                         + ") : " + e.getMessage() + ". Journalisation sur la sortie d'erreur uniquement."));
             }

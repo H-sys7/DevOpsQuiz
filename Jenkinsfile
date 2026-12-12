@@ -1,15 +1,9 @@
-// Pipeline CI/CD DevOpsQuiz : BUILD -> TEST -> RELEASE (image Docker) -> VERIFY -> DEPLOY
-// Sans Maven : compilation avec javac, tests avec JUnit Platform Console Standalone.
-// Si une étape échoue (compilation ou test), les suivantes ne s'exécutent pas :
-// aucune version défaillante n'est déployée.
+// Pipeline CI/CD DevOpsQuiz : BUILD -> TEST -> RELEASE -> VERIFY -> DEPLOY
 
 pipeline {
     agent any
 
-    // Déclenchement automatique : Jenkins interroge GitHub toutes les minutes et lance
-    // le pipeline dès qu'un nouveau commit est poussé (mécanisme équivalent au webhook,
-    // utilisable même si Jenkins tourne en local et n'est pas joignable depuis GitHub).
-    // Si un webhook GitHub est configuré (voir README), il déclenche le build immédiatement.
+    // Scrutation du dépôt chaque minute
     triggers {
         pollSCM('* * * * *')
     }
@@ -45,7 +39,6 @@ pipeline {
             steps {
                 sh 'mkdir -p build/test-classes'
                 sh 'javac --release 17 -encoding UTF-8 -cp "build/classes:$JUNIT_JAR" -d build/test-classes test/quiz/*.java'
-                // Code de retour non nul si un test échoue -> le pipeline s'arrête ici
                 sh 'java -jar "$JUNIT_JAR" execute --class-path "build/classes:build/test-classes" --scan-class-path --fail-if-no-tests --reports-dir build/test-reports --details=tree'
             }
             post {
@@ -64,9 +57,7 @@ pipeline {
 
         stage('VERIFY - Vérification non interactive') {
             steps {
-                // 1) Auto-vérification de l'application dans un conteneur jetable
                 sh 'docker run --rm "$IMAGE_NAME:$APP_VERSION" --healthcheck'
-                // 2) Le menu s'affiche et l'option 4 (Quitter) fonctionne sans terminal interactif
                 sh 'printf "4\\n" | docker run --rm -i "$IMAGE_NAME:$APP_VERSION" | tee build/smoke-test.txt'
                 sh 'grep -q "DEVOPS QUIZ" build/smoke-test.txt && grep -q "Merci" build/smoke-test.txt'
             }
@@ -76,7 +67,6 @@ pipeline {
             steps {
                 sh 'docker volume create "$DATA_VOLUME"'
                 sh 'docker rm -f "$CONTAINER_NAME" || true'
-                // -dit : détaché + terminal interactif (jeu en console) ; volume pour conserver les scores
                 sh 'docker run -dit --name "$CONTAINER_NAME" --restart unless-stopped -v "$DATA_VOLUME:/app/data" "$IMAGE_NAME:$APP_VERSION"'
                 sh 'sleep 5'
                 sh 'docker inspect -f "{{.State.Running}}" "$CONTAINER_NAME" | grep -q true'

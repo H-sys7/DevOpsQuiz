@@ -35,7 +35,7 @@ public class QuizTest {
     @DisplayName("Calcul du score : 1 point par bonne réponse, note sur 10 et pourcentage")
     void testCalculScore() {
         List<Question> questions = List.of(question, question, question, question);
-        List<String> reponses = List.of("B", "A", "b", "D"); // 2 bonnes réponses sur 4
+        List<String> reponses = List.of("B", "A", "b", "D");
         int score = Quiz.calculerScore(questions, reponses);
         assertEquals(2, score);
         assertEquals(50.0, Quiz.calculerPourcentage(score, 4), 0.001);

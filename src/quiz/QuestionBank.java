@@ -4,10 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Banque de questions : 10 questions par catégorie (50 au total),
- * ce qui permet de jouer 10 questions aussi bien en mode catégorie qu'en quiz général.
- */
+/** Banque de 50 questions (10 par catégorie). */
 public class QuestionBank {
     public static final String GENERAL = "Général";
     public static final List<String> CATEGORIES =
@@ -158,17 +155,10 @@ public class QuestionBank {
                 "JUnit", "Git", "Docker", "javac");
     }
 
-    /** Toutes les questions (copie non modifiable). */
     public List<Question> getToutesLesQuestions() {
         return Collections.unmodifiableList(questions);
     }
 
-    /**
-     * Convertit la saisie du joueur en nom de catégorie.
-     * Accepte le numéro du menu (1 à 6) ou le nom (sans tenir compte de la casse ni des accents de "Général").
-     *
-     * @return le nom de la catégorie, {@link #GENERAL}, ou null si la saisie est invalide
-     */
     public static String resoudreCategorie(String saisie) {
         if (saisie == null) {
             return null;
@@ -198,7 +188,6 @@ public class QuestionBank {
         return null;
     }
 
-    /** Questions d'une catégorie donnée (ou toutes pour le quiz général). */
     public List<Question> getQuestionsParCategorie(String categorie) {
         if (GENERAL.equals(categorie)) {
             return new ArrayList<>(questions);
@@ -212,7 +201,6 @@ public class QuestionBank {
         return filtrees;
     }
 
-    /** Tire au hasard {@code nombre} questions de la catégorie (ou moins s'il n'y en a pas assez). */
     public List<Question> tirerQuestions(String categorie, int nombre) {
         List<Question> candidates = getQuestionsParCategorie(categorie);
         Collections.shuffle(candidates);

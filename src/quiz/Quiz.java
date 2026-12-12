@@ -4,7 +4,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Déroulement d'une partie : choix de la catégorie (F2), 10 questions,
+ * calcul et affichage du résultat (F3), sauvegarde du score (F4).
+ */
 public class Quiz {
     public static final int NB_QUESTIONS = 10;
 
@@ -18,7 +21,11 @@ public class Quiz {
         this.scoreManager = scoreManager;
     }
 
+    // ------------------------------------------------------------------
+    // Logique métier (sans entrée/sortie) : c'est elle que testent les tests JUnit
+    // ------------------------------------------------------------------
 
+    /** Une réponse est valide si c'est exactement une lettre A, B, C ou D (majuscule ou minuscule). */
     public static boolean estReponseValide(String saisie) {
         if (saisie == null) {
             return false;
@@ -27,6 +34,7 @@ public class Quiz {
         return s.length() == 1 && "ABCD".indexOf(s.charAt(0)) >= 0;
     }
 
+    /** Nombre de bonnes réponses : un point par bonne réponse. */
     public static int calculerScore(List<Question> questions, List<String> reponses) {
         int score = 0;
         for (int i = 0; i < questions.size() && i < reponses.size(); i++) {
@@ -37,18 +45,20 @@ public class Quiz {
         return score;
     }
 
+    /** Pourcentage de réussite (0 si aucune question). */
     public static double calculerPourcentage(int score, int total) {
         if (total <= 0) {
             return 0.0;
         }
-        return score * 10.0 / total;
+        return score * 100.0 / total;
     }
 
+    /** Note ramenée sur 10. */
     public static double calculerNoteSur10(int score, int total) {
         return calculerPourcentage(score, total) / 10.0;
     }
 
-
+    /** Message de fin adapté au résultat. */
     public static String messageFin(double pourcentage) {
         if (pourcentage == 100) return "Parfait ! Vous maîtrisez le sujet.";
         if (pourcentage >= 80) return "Excellent travail !";
@@ -56,7 +66,11 @@ public class Quiz {
         return "Il faut encore réviser... Courage !";
     }
 
+    // ------------------------------------------------------------------
+    // Partie interactive
+    // ------------------------------------------------------------------
 
+    /** Demande une catégorie jusqu'à obtenir une saisie valide (F5). */
     public String choisirCategorie() {
         while (true) {
             System.out.println("\nChoisissez une catégorie :");
@@ -74,7 +88,7 @@ public class Quiz {
         }
     }
 
-  
+    /** Lit une réponse A/B/C/D en redemandant tant que la saisie est invalide (F5). */
     private String lireReponse() {
         System.out.print("Votre réponse (A, B, C ou D) : ");
         String reponse = saisie.lireLigne();
@@ -85,6 +99,7 @@ public class Quiz {
         return reponse.toUpperCase();
     }
 
+    /** Joue une partie complète et renvoie le score obtenu. */
     public int jouer(String pseudo) {
         String categorie = choisirCategorie();
         List<Question> questions = bank.tirerQuestions(categorie, NB_QUESTIONS);
@@ -124,7 +139,7 @@ public class Quiz {
         return score;
     }
 
-
+    /** v1.1.0 : liste des questions ratées avec leur bonne réponse, pour réviser. */
     public static String construireRecapitulatif(List<Question> erreurs) {
         if (erreurs.isEmpty()) {
             return "Aucune erreur : bravo !";

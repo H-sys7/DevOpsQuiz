@@ -11,7 +11,7 @@ import java.nio.file.Path;
  *   java -cp build/classes quiz.DevOpsQuizApp --healthcheck   -> vérification non interactive (pipeline / Docker)
  */
 public class DevOpsQuizApp {
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.1.0";
 
     private final Saisie saisie;
     private final ScoreManager scoreManager;
@@ -40,7 +40,11 @@ public class DevOpsQuizApp {
         }
 
         Path dossier = ScoreManager.dossierDonneesParDefaut();
+        AppLogger.initialiser(dossier);
+        AppLogger.info("Démarrage de DevOpsQuiz v" + VERSION + " (Java " + System.getProperty("java.version")
+                + ", données : " + dossier.toAbsolutePath() + ")");
         new DevOpsQuizApp(new Saisie(System.in), new QuestionBank(), new ScoreManager(dossier)).lancer();
+        AppLogger.info("Arrêt de DevOpsQuiz");
     }
 
     /**
@@ -89,11 +93,14 @@ public class DevOpsQuizApp {
                     throw e;
                 } catch (RuntimeException e) {
                     // F5 : une erreur inattendue ne doit pas arrêter brutalement l'application
-                    System.err.println("Erreur inattendue : " + e.getMessage() + ". Retour au menu.");
+                    AppLogger.error("Erreur inattendue (choix du menu : " + choix + ")", e);
+                    System.out.println("Une erreur inattendue est survenue. Retour au menu.");
                 }
             }
         } catch (Saisie.EntreeTermineeException e) {
             System.out.println("\nEntrée standard fermée : arrêt de DevOpsQuiz.");
+            AppLogger.warn("Entrée standard fermée : arrêt de l'application"
+                    + " (conteneur lancé sans -it ou flux d'entrée terminé ?)");
         }
     }
 
@@ -127,6 +134,7 @@ public class DevOpsQuizApp {
                 return true;
             default:
                 System.out.println("Choix invalide : entrez 1, 2, 3 ou 4."); // F5
+                AppLogger.warn("Choix de menu invalide : '" + choix + "'");
                 return false;
         }
     }

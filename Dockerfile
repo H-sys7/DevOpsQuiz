@@ -1,19 +1,32 @@
-# Utiliser une image de base Java légère
-FROM openjdk:17-alpine
+# Image d'exécution de DevOpsQuiz.
+# L'application est compilée ET testée par Jenkins (étapes BUILD et TEST) ; l'image ne contient
+# que les classes compilées (build/classes) : on livre exactement ce qui a été testé.
+#
+#   Compiler d'abord :  javac --release 17 -encoding UTF-8 -d build/classes src/quiz/*.java
+#   Construire       :  docker build -t devopsquiz:1.0.0 .
+#   Jouer            :  docker run -it --rm -v devopsquiz-data:/app/data devopsquiz:1.0.0
 
-# Définir le dossier de travail dans le conteneur
+# JRE 21 officielle (Eclipse Temurin). L'ancienne image openjdk:17-alpine est dépréciée.
+FROM eclipse-temurin:21-jre
+
+LABEL org.opencontainers.image.title="DevOpsQuiz" \
+      org.opencontainers.image.description="Quiz informatique en console (Linux, Git, Jenkins, Docker, DevOps)"
+
+# UTF-8 pour afficher correctement les accents ; dossier des scores et des journaux
+ENV LANG=C.UTF-8 \
+    DEVOPSQUIZ_DATA_DIR=/app/data
+
 WORKDIR /app
 
-# Copier le code source et les fichiers de configuration
-COPY src /app/src
-COPY lib /app/lib
+COPY build/classes /app/classes
+RUN mkdir -p /app/data
 
-# Compiler l'application à l'intérieur du conteneur
-# On crée le dossier build/classes et on compile avec javac
-RUN mkdir -p build/classes && javac -d build/classes src/quiz/*.java
+# Les scores sont conservés hors du conteneur : monter un volume sur /app/data
+VOLUME ["/app/data"]
 
-# Créer un volume pour conserver le fichier scores.txt en dehors du conteneur
-VOLUME /app/data
+# Vérification de fonctionnement non interactive (visible dans « docker ps » : healthy / unhealthy)
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD ["java", "-cp", "/app/classes", "quiz.DevOpsQuizApp", "--healthcheck"]
 
-# Commande exécutée au démarrage du conteneur
-CMD ["java", "-cp", "build/classes", "quiz.DevOpsQuizApp"]
+# ENTRYPOINT permet de passer des options : docker run devopsquiz:1.0.0 --healthcheck
+ENTRYPOINT ["java", "-cp", "/app/classes", "quiz.DevOpsQuizApp"]

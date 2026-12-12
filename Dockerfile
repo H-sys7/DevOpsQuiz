@@ -8,6 +8,7 @@
 
 # JRE 21 officielle (Eclipse Temurin). L'ancienne image openjdk:17-alpine est dépréciée.
 FROM eclipse-temurin:21-jre
+LABEL org.opencontainers.image.authors="Sanabel ABDELQADER, Hachim BAYO"
 
 LABEL org.opencontainers.image.title="DevOpsQuiz" \
       org.opencontainers.image.description="Quiz informatique en console (Linux, Git, Jenkins, Docker, DevOps)"

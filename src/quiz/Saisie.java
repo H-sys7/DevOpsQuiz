@@ -4,13 +4,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
-/**
- * Lecture des saisies clavier. Un SEUL Scanner est créé sur System.in pour toute l'application
- * (deux Scanner sur le même flux se « volent » les données et provoquent des plantages).
- */
+/** Lecture des saisies clavier (un seul Scanner partagé). */
 public class Saisie {
 
-    /** Levée quand l'entrée standard est fermée (Ctrl+D, conteneur lancé sans -it, ...). */
     public static class EntreeTermineeException extends RuntimeException {
         private static final long serialVersionUID = 1L;
 
@@ -25,7 +21,6 @@ public class Saisie {
         this.scanner = new Scanner(entree, StandardCharsets.UTF_8);
     }
 
-    /** Lit une ligne sans espaces autour. Lève EntreeTermineeException si plus rien à lire. */
     public String lireLigne() {
         if (!scanner.hasNextLine()) {
             throw new EntreeTermineeException();

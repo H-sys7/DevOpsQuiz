@@ -3,13 +3,7 @@ package quiz;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/**
- * Point d'entrée de DevOpsQuiz.
- *
- *   java -cp build/classes quiz.DevOpsQuizApp                 -> jeu interactif
- *   java -cp build/classes quiz.DevOpsQuizApp --version       -> affiche la version
- *   java -cp build/classes quiz.DevOpsQuizApp --healthcheck   -> vérification non interactive (pipeline / Docker)
- */
+/** Point d'entrée : jeu, --version ou --healthcheck. */
 public class DevOpsQuizApp {
     public static final String VERSION = "1.1.0";
 
@@ -47,10 +41,6 @@ public class DevOpsQuizApp {
         AppLogger.info("Arrêt de DevOpsQuiz");
     }
 
-    /**
-     * Vérification de fonctionnement non interactive : banque de questions complète
-     * et dossier de données accessible en écriture. Renvoie 0 si tout va bien, 1 sinon.
-     */
     public static int verifierFonctionnement(QuestionBank bank, Path dossierDonnees) {
         int total = bank.getToutesLesQuestions().size();
         if (total < 20) {
@@ -79,7 +69,6 @@ public class DevOpsQuizApp {
         return 0;
     }
 
-    /** Boucle du menu principal. Ne s'arrête que sur « 4 » ou si l'entrée standard est fermée. */
     public void lancer() {
         System.out.println("Bienvenue sur DevOpsQuiz v" + VERSION + " !");
         boolean quitter = false;
@@ -92,7 +81,6 @@ public class DevOpsQuizApp {
                 } catch (Saisie.EntreeTermineeException e) {
                     throw e;
                 } catch (RuntimeException e) {
-                    // F5 : une erreur inattendue ne doit pas arrêter brutalement l'application
                     AppLogger.error("Erreur inattendue (choix du menu : " + choix + ")", e);
                     System.out.println("Une erreur inattendue est survenue. Retour au menu.");
                 }
@@ -115,7 +103,6 @@ public class DevOpsQuizApp {
         System.out.print("Votre choix : ");
     }
 
-    /** Traite un choix du menu ; renvoie true si l'utilisateur veut quitter. */
     private boolean traiterChoix(String choix) {
         switch (choix) {
             case "1":
@@ -133,7 +120,7 @@ public class DevOpsQuizApp {
                 System.out.println("Merci d'avoir joué ! À bientôt.");
                 return true;
             default:
-                System.out.println("Choix invalide : entrez 1, 2, 3 ou 4."); // F5
+                System.out.println("Choix invalide : entrez 1, 2, 3 ou 4.");
                 AppLogger.warn("Choix de menu invalide : '" + choix + "'");
                 return false;
         }

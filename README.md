@@ -176,9 +176,21 @@ docker run --rm -v devopsquiz-data:/app/data alpine cat /app/data/scores.txt   #
 
 ## 9. Supervision (MONITOR)
 
+Depuis la v1.1.0, l'application journalise ses évènements au format `AAAA-MM-JJ HH:MM:SS [NIVEAU] message` :
+
+| Niveau | Évènements |
+|--------|-----------|
+| INFO | démarrage (version, Java, dossier de données), début et fin de partie (joueur, catégorie, score), arrêt |
+| WARN | choix de menu invalide, ligne corrompue dans `scores.txt`, entrée standard fermée |
+| ERROR | échec de lecture ou d'écriture des scores, erreur inattendue (avec la pile d'appels) |
+
+Les journaux sont écrits sur la sortie d'erreur, donc visibles avec `docker logs`, et dans `/app/data/devopsquiz.log`, dans le volume.
+
 ```bash
 docker logs devopsquiz                   # journaux du conteneur
 docker logs -f --tail 50 devopsquiz      # suivi en direct
+docker logs devopsquiz 2>&1 | grep -E "WARN|ERROR"
+docker exec devopsquiz tail -n 30 /app/data/devopsquiz.log
 docker inspect --format '{{.State.Health.Status}}' devopsquiz
 ```
 

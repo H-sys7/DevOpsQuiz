@@ -92,12 +92,16 @@ public class ScoreManager {
             return scores;
         }
         List<String> lignes = Files.readAllLines(fichierScores, StandardCharsets.UTF_8);
+        int numero = 0;
         for (String ligne : lignes) {
+            numero++;
             if (ligne.isBlank()) {
                 continue;
             }
             Score score = analyserLigne(ligne);
             if (score == null) {
+                AppLogger.warn("Ligne " + numero + " de " + fichierScores
+                        + " ignorée (format attendu pseudo;score;date) : '" + ligne + "'");
                 continue; // ligne corrompue : ignorée
             }
             scores.add(score);
@@ -125,7 +129,8 @@ public class ScoreManager {
                         rang++, s.pseudo(), s.points(), Quiz.NB_QUESTIONS, s.date());
             }
         } catch (IOException e) {
-            System.err.println("Erreur : impossible de lire les scores (" + e.getMessage() + ")");
+            System.out.println("Impossible de lire les scores : voir les journaux.");
+            AppLogger.error("Échec de la lecture de " + fichierScores.toAbsolutePath() + " : " + e, null);
         }
         System.out.println("------------------------------------");
     }

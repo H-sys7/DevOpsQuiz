@@ -1,6 +1,7 @@
 package quiz;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -104,7 +105,9 @@ public class Quiz {
         List<Question> questions = bank.tirerQuestions(categorie, NB_QUESTIONS);
         int total = questions.size();
         int score = 0;
+        List<Question> erreurs = new ArrayList<>();
 
+        AppLogger.info("Début de partie : joueur=" + pseudo + ", catégorie=" + categorie);
         System.out.println("\nC'est parti " + pseudo + " ! Catégorie : " + categorie + " (" + total + " questions)");
         for (int i = 0; i < total; i++) {
             Question q = questions.get(i);
@@ -116,18 +119,44 @@ public class Quiz {
             } else {
                 System.out.println("Faux. La bonne réponse était : "
                         + q.getBonneReponse() + ") " + q.getTexteBonneReponse());
+                erreurs.add(q);
             }
         }
 
         afficherResultat(score, total);
+        afficherRecapitulatif(erreurs);
+        AppLogger.info(String.format("Fin de partie : joueur=%s, catégorie=%s, score=%d/%d (%.0f %%)",
+                pseudo, categorie, score, total, calculerPourcentage(score, total)));
 
         try {
             scoreManager.sauvegarderScore(pseudo, score);
             System.out.println("Score enregistré.");
         } catch (IOException e) {
-            System.err.println("Erreur : impossible d'enregistrer le score (" + e.getMessage() + ")");
+            System.out.println("Impossible d'enregistrer le score : voir les journaux.");
+            AppLogger.error("Échec de la sauvegarde du score de " + pseudo + " dans "
+                    + scoreManager.getFichierScores().toAbsolutePath() + " : " + e, null);
         }
         return score;
+    }
+
+    /** v1.1.0 : liste des questions ratées avec leur bonne réponse, pour réviser. */
+    public static String construireRecapitulatif(List<Question> erreurs) {
+        if (erreurs.isEmpty()) {
+            return "Aucune erreur : bravo !";
+        }
+        StringBuilder sb = new StringBuilder("Questions à revoir (" + erreurs.size() + ") :");
+        for (Question q : erreurs) {
+            sb.append(System.lineSeparator())
+              .append("  - [").append(q.getCategorie()).append("] ").append(q.getEnonce())
+              .append(System.lineSeparator())
+              .append("    -> ").append(q.getBonneReponse()).append(") ").append(q.getTexteBonneReponse());
+        }
+        return sb.toString();
+    }
+
+    private void afficherRecapitulatif(List<Question> erreurs) {
+        System.out.println(construireRecapitulatif(erreurs));
+        System.out.println("=====================================");
     }
 
     private void afficherResultat(int score, int total) {

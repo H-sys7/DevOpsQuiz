@@ -3,6 +3,18 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions selon le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.1.0] - 2026-12-12
+
+### Ajouté
+- Récapitulatif de fin de partie : liste des questions ratées avec leur bonne réponse.
+- Journalisation (étape MONITOR) : démarrage, début et fin de partie, choix invalides, erreurs.
+  Les journaux sont écrits sur la sortie d'erreur (`docker logs`) et dans `data/devopsquiz.log` (volume Docker).
+- Avertissement journalisé pour chaque ligne corrompue du fichier des scores.
+- 2 tests JUnit supplémentaires (récapitulatif, format des journaux).
+
+### Modifié
+- Les erreurs de lecture ou d'écriture des scores sont journalisées en `ERROR` avec le chemin du fichier.
+
 ## [1.0.0] - 2026-12-12
 
 Première version stable.

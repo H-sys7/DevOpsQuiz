@@ -97,6 +97,22 @@ public class QuizTest {
     }
 
     @Test
+    @DisplayName("v1.1.0 : récapitulatif des questions ratées avec la bonne réponse")
+    void testRecapitulatifErreurs() {
+        assertEquals("Aucune erreur : bravo !", Quiz.construireRecapitulatif(List.of()));
+        String recap = Quiz.construireRecapitulatif(List.of(question));
+        assertTrue(recap.contains("Questions à revoir (1)"));
+        assertTrue(recap.contains("B) docker build"));
+    }
+
+    @Test
+    @DisplayName("v1.1.0 : format des lignes de journal")
+    void testFormatLog() {
+        String ligne = AppLogger.formater("INFO", "Démarrage");
+        assertTrue(ligne.matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} \\[INFO\\] Démarrage"), ligne);
+    }
+
+    @Test
     @DisplayName("Message de fin adapté au pourcentage")
     void testMessageFin() {
         assertEquals("Excellent travail !", Quiz.messageFin(80));
